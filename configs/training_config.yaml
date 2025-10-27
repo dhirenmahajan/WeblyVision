@@ -1,0 +1,120 @@
+# Training Configuration for Webly Supervised Fine-Grained Image Recognition
+
+# Model Configuration
+model:
+  type: "efficientnet_attention"  # efficientnet_attention, vit_attention, hybrid_attention
+  num_classes: 100
+  pretrained: true
+  attention_type: "cbam"  # cbam, se, fine_grained
+  dropout_rate: 0.3
+
+# Dataset Configuration
+dataset:
+  name: "webinat"  # webinat, webfg
+  data_dir: "./data"
+  image_size: 224
+  noise_handling: true
+  confidence_threshold: 0.7
+  label_smoothing: 0.1
+
+# Training Configuration
+training:
+  epochs: 100
+  batch_size: 32
+  learning_rate: 1e-4
+  weight_decay: 1e-4
+  num_workers: 4
+  pin_memory: true
+  gradient_clip_norm: 1.0
+
+# Noise Handling Configuration
+noise_handling:
+  enabled: true
+  noise_ratio: 0.3
+  confidence_threshold: 0.7
+  quality_threshold: 0.3
+  curriculum_learning: true
+  label_smoothing: 0.1
+
+# Data Augmentation Configuration
+augmentation:
+  enabled: true
+  horizontal_flip: 0.5
+  random_rotation: 0.3
+  shift_scale_rotate:
+    shift_limit: 0.1
+    scale_limit: 0.2
+    rotate_limit: 15
+    probability: 0.5
+  brightness_contrast:
+    brightness_limit: 0.2
+    contrast_limit: 0.2
+    probability: 0.5
+  hue_saturation:
+    hue_shift_limit: 20
+    sat_shift_limit: 30
+    val_shift_limit: 20
+    probability: 0.5
+  gaussian_noise:
+    var_limit: [10.0, 50.0]
+    probability: 0.3
+  blur:
+    blur_limit: 3
+    probability: 0.3
+  coarse_dropout:
+    max_holes: 8
+    max_height: 32
+    max_width: 32
+    probability: 0.3
+
+# Optimizer Configuration
+optimizer:
+  type: "adamw"
+  learning_rate: 1e-4
+  weight_decay: 1e-4
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Scheduler Configuration
+scheduler:
+  type: "cosine_annealing_warm_restarts"
+  T_0: 10
+  T_mult: 2
+  eta_min: 1e-6
+
+# Loss Configuration
+loss:
+  type: "noise_robust"
+  label_smoothing: 0.1
+  temperature: 4.0
+  alpha: 0.5
+
+# Evaluation Configuration
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "top_k_accuracy"]
+  top_k_values: [2, 3, 5]
+  confidence_analysis: true
+  attention_visualization: true
+
+# Logging Configuration
+logging:
+  use_wandb: true
+  project_name: "webly-supervised-fine-grained"
+  log_interval: 10
+  save_interval: 10
+  plot_interval: 5
+
+# System Configuration
+system:
+  device: "cuda"  # cuda, cpu, auto
+  seed: 42
+  deterministic: true
+  benchmark: true
+
+# Paths Configuration
+paths:
+  data_dir: "./data"
+  save_dir: "./checkpoints"
+  log_dir: "./logs"
+  output_dir: "./outputs"
+
